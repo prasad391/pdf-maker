@@ -3,139 +3,309 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sheet Maker – Folder to print-sheet PDF</title>
+<title>Sheet Maker – print sheets and split posters</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<header class="top">
+  <a class="brand" href="#">Sheet Maker</a>
+  <a id="back" href="#" hidden>← Start screen</a>
+</header>
+<p id="browserWarning" class="status error" hidden>This browser is too old. Please use the latest Chrome or Edge.</p>
+
+<!-- ================= Start screen ================= -->
+<section id="homeView" class="home">
+  <h1>What do you want to make?</h1>
+  <p class="sub">Everything runs in your browser. Your images are never uploaded.</p>
+  <div class="choices">
+    <a class="choice" href="#create">
+      <svg viewBox="0 0 120 90" aria-hidden="true">
+        <rect x="10" y="5" width="100" height="80" rx="4" class="paper"/>
+        <g class="ink"><rect x="20" y="14" width="23" height="28"/><rect x="48" y="14" width="23" height="28"/><rect x="76" y="14" width="23" height="28"/><rect x="20" y="48" width="23" height="28"/><rect x="48" y="48" width="23" height="28"/><rect x="76" y="48" width="23" height="28"/></g>
+      </svg>
+      <strong>Create PDF</strong>
+      <span>Put many images on each sheet, in a grid or at an exact size, with cut marks.</span>
+    </a>
+    <a class="choice" href="#split">
+      <svg viewBox="0 0 120 90" aria-hidden="true">
+        <rect x="10" y="15" width="100" height="60" rx="4" class="paper"/>
+        <path class="ink" d="M16 69 L45 30 L62 52 L78 38 L104 69 Z"/>
+        <path class="cut" d="M43 8 V82 M77 8 V82"/>
+      </svg>
+      <strong>Create Split PDF</strong>
+      <span>Cut a big poster into panels that fit your paper, then join them back together.</span>
+    </a>
+  </div>
+</section>
+
+<!-- ================= Create PDF ================= -->
+<main id="cView" hidden>
   <section class="controls">
-    <h1>Sheet Maker</h1>
-    <p class="sub">Pick a folder of images. Get a print-ready PDF with equal-split layouts and cut marks.</p>
-
-    <label class="field">
-      <span>1. Image folder</span>
-      <input type="file" id="folder" webkitdirectory multiple>
-      <small id="folderInfo">No folder selected</small>
-    </label>
-
-    <h3>2. Sheet</h3>
-    <div class="row">
-      <label class="field">
-        <span>Sheet size</span>
-        <select id="sheet">
-          <option value="13x19" selected>13 × 19 in</option>
-          <option value="12x18">12 × 18 in</option>
-          <option value="11x17">11 × 17 in (Tabloid)</option>
-          <option value="a3plus">A3+ (329 × 483 mm)</option>
-          <option value="a3">A3 (297 × 420 mm)</option>
-          <option value="a4">A4 (210 × 297 mm)</option>
-          <option value="letter">Letter (8.5 × 11 in)</option>
-          <option value="custom">Custom size…</option>
+    <h1 class="sr">Create PDF</h1>
+    <div class="panels">
+      <div class="col">
+    <div class="card">
+      <h2><b>1</b>Images</h2>
+      <div class="drop" id="cDrop">
+        <p>Drop images here</p>
+        <label class="btn">Choose images<input type="file" id="cFiles" accept="image/*" multiple></label>
+        <label class="btn">Choose folder<input type="file" id="cFolder" webkitdirectory multiple></label>
+      </div>
+      <p class="info"><span id="cInfo">No images yet</span> <button type="button" class="link" id="cClear" hidden>Remove all</button></p>
+    </div>
+    <div class="card">
+      <h2><b>2</b>Layout</h2>
+      <label class="field"><span>Images per page</span><select id="cLayout"></select></label>
+      <div class="row" id="cImgCustom" hidden>
+        <label class="field"><span>Image width</span><input type="number" id="cImgW" value="54" step="any"></label>
+        <label class="field"><span>Image height</span><input type="number" id="cImgH" value="86" step="any"></label>
+        <label class="field narrow"><span>Unit</span><select id="cImgUnit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option></select></label>
+      </div>
+      <label class="field"><span>Copies of each image</span><input type="number" id="cCopies" value="1" min="1" max="500" step="1"></label>
+      <label class="check"><input type="checkbox" id="cFillPage"> Fill a whole page with each image</label>
+      <div class="row">
+        <label class="field"><span>Image fit</span>
+          <select id="cFit"><option value="fit">Fit (no cropping)</option><option value="fill">Fill (crops edges)</option></select>
+        </label>
+        <label class="field"><span>Fill order</span>
+          <select id="cOrder"><option value="row">Row by row</option><option value="column">Column by column</option></select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="cRotate" checked> Auto-rotate images when it fits better</label>
+    </div>
+      </div>
+      <div class="col">
+    <div class="card">
+      <h2><b>3</b>Paper</h2>
+      <div class="row">
+        <label class="field"><span>Sheet size</span><select id="cSheet"></select></label>
+        <label class="field"><span>Orientation</span>
+          <select id="cOrient"><option value="portrait">Portrait (tall)</option><option value="landscape">Landscape (wide)</option></select>
+        </label>
+      </div>
+      <div class="row" id="cSheetCustom" hidden>
+        <label class="field"><span>Paper width</span><input type="number" id="cSheetW" value="13" step="any"></label>
+        <label class="field"><span>Paper height</span><input type="number" id="cSheetH" value="19" step="any"></label>
+        <label class="field narrow"><span>Unit</span><select id="cSheetUnit"><option value="in">in</option><option value="mm">mm</option><option value="cm">cm</option></select></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2><b>4</b>Spacing and cut marks</h2>
+      <div class="row">
+        <label class="field"><span>Outer margin (mm)</span><input type="number" id="cMargin" value="12" min="0" max="50" step="0.5"></label>
+        <label class="field"><span>Gap (mm)</span><input type="number" id="cGap" value="2" min="0" max="25" step="0.5"></label>
+        <label class="field"><span>Mark distance (mm)</span><input type="number" id="cMarkGap" value="0.5" min="0" max="6" step="0.1"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="cMarks" checked> Cut marks</label>
+    </div>
+    <div class="card">
+      <h2><b>5</b>Quality</h2>
+      <label class="field"><span>Image quality in the PDF</span>
+        <select id="cQuality">
+          <option value="original">Original (no quality loss)</option>
+          <option value="high">High – 300 DPI, JPEG 95%</option>
+          <option value="medium">Medium – 200 DPI, JPEG 85%</option>
+          <option value="low">Low (draft) – 100 DPI, JPEG 70%</option>
+          <option value="custom">Custom…</option>
         </select>
+        <small id="cDpi"></small>
       </label>
-      <label class="field">
-        <span>Orientation</span>
-        <select id="orient">
-          <option value="portrait" selected>Portrait (tall)</option>
-          <option value="landscape">Landscape (wide)</option>
-        </select>
-      </label>
+      <div class="row" id="cQualityCustom" hidden>
+        <label class="field"><span>Max DPI</span><input type="number" id="cQDpi" value="300" min="50" max="1200" step="10"></label>
+        <label class="field"><span>JPEG quality (%)</span><input type="number" id="cQJpeg" value="90" min="30" max="100" step="1"></label>
+      </div>
     </div>
-    <div class="row" id="customRow" hidden>
-      <label class="field"><span>Width (in)</span><input type="number" id="customW" value="13" min="3" max="60" step="0.01"></label>
-      <label class="field"><span>Height (in)</span><input type="number" id="customH" value="19" min="3" max="60" step="0.01"></label>
+      </div>
     </div>
-
-    <h3>3. Layout</h3>
-    <div class="row">
-      <label class="field">
-        <span>Images per page</span>
-        <select id="layout"></select>
-        <small>Grid is columns × rows</small>
-      </label>
-      <label class="field">
-        <span>Copies of each image</span>
-        <input type="number" id="copies" value="1" min="1" max="50" step="1">
-      </label>
+    <div class="actions">
+      <p class="status error" id="cError" role="alert"></p>
+      <button type="button" class="primary" id="cMake" disabled>Create PDF</button>
+      <button type="button" class="secondary" id="cCancel" hidden>Cancel</button>
+      <progress id="cBar" value="0" max="100" hidden></progress>
+      <p class="status" id="cStatus" role="status"></p>
+      <button type="button" class="link" id="cAgain" hidden>Download didn't start? Save the PDF.</button>
     </div>
-    <div class="row">
-      <label class="field">
-        <span>Image fit</span>
-        <select id="fit">
-          <option value="fit" selected>Fit inside cell (nothing cropped)</option>
-          <option value="fill">Fill cell (crops the edges)</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>Fill order</span>
-        <select id="order">
-          <option value="row" selected>Row by row</option>
-          <option value="column">Column by column</option>
-        </select>
-      </label>
-    </div>
-    <label class="check">
-      <input type="checkbox" id="rotate" checked>
-      Auto-rotate images 90° when it fits the cell better
-    </label>
-
-    <h3>4. Spacing and cut marks</h3>
-    <div class="row">
-      <label class="field">
-        <span>Outer margin (in)</span>
-        <input type="number" id="margin" value="0.5" min="0.25" max="2" step="0.05">
-      </label>
-      <label class="field">
-        <span>Gap between images (mm)</span>
-        <input type="number" id="gap" value="2" min="0" max="25" step="0.5">
-      </label>
-    </div>
-    <div class="row">
-      <label class="field">
-        <span>Cut marks</span>
-        <select id="marks">
-          <option value="on" selected>On</option>
-          <option value="off">Off</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>Mark distance from image (in)</span>
-        <input type="number" id="markGap" value="0.02" min="0" max="0.25" step="0.01">
-      </label>
-    </div>
-
-    <h3>5. Quality</h3>
-    <label class="field">
-      <span>Image quality in the PDF</span>
-      <select id="quality">
-        <option value="original" selected>Original (no quality loss)</option>
-        <option value="high">High – 300 DPI, JPEG 95%</option>
-        <option value="medium">Medium – 200 DPI, JPEG 85%</option>
-        <option value="low">Low (draft) – 100 DPI, JPEG 70%</option>
-        <option value="custom">Custom…</option>
-      </select>
-      <small id="dpiInfo"></small>
-    </label>
-    <div class="row" id="qualityRow" hidden>
-      <label class="field"><span>Max DPI</span><input type="number" id="qDpi" value="300" min="50" max="1200" step="10"></label>
-      <label class="field"><span>JPEG quality (%)</span><input type="number" id="qJpeg" value="90" min="30" max="100" step="1"></label>
-    </div>
-
-    <button id="make" disabled>Create PDF</button>
-    <button id="cancel" class="secondary" hidden>Cancel</button>
-    <progress id="bar" value="0" max="100" hidden></progress>
-    <p id="status" role="status"></p>
-    <a id="again" hidden>Download didn't start? Click here to save the PDF.</a>
   </section>
 
   <section class="preview">
-    <h2 id="previewTitle">Page preview</h2>
-    <div id="pages"></div>
-    <p class="note" id="previewNote">Red lines are the cut marks. The PDF uses the quality you choose; this preview uses small thumbnails.</p>
+    <div class="toolbar">
+      <div class="titles">
+        <p class="summary" id="cSummary"></p>
+        <p class="size" id="cSize"></p>
+      </div>
+      <div class="tools" id="cTools">
+        <div class="seg">
+          <button type="button" data-view="one" aria-pressed="true">One sheet</button>
+          <button type="button" data-view="all" aria-pressed="false">All sheets</button>
+        </div>
+        <div class="seg nav">
+          <button type="button" data-step="-1" aria-label="Previous sheet">‹</button>
+          <span class="where"></span>
+          <button type="button" data-step="1" aria-label="Next sheet">›</button>
+        </div>
+        <div class="seg zoom">
+          <button type="button" data-zoom="-1" aria-label="Zoom out">−</button>
+          <span class="pct"></span>
+          <button type="button" data-zoom="1" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="stage" id="cPages" tabindex="0" aria-label="Sheet preview"></div>
+    <p class="note" id="cNote"></p>
+  </section>
+</main>
+
+<!-- ================= Split PDF ================= -->
+<main id="sView" hidden>
+  <section class="controls">
+    <h1 class="sr">Split PDF</h1>
+    <div class="panels">
+      <div class="col">
+    <div class="card">
+      <h2><b>1</b>Posters</h2>
+      <div class="drop" id="sDrop">
+        <p>Drop images here – each one becomes a poster</p>
+        <label class="btn">Choose images<input type="file" id="sFiles" accept="image/*" multiple></label>
+        <label class="btn">Choose folder<input type="file" id="sFolder" webkitdirectory multiple></label>
+      </div>
+      <p class="info"><span id="sInfo">No images yet</span> <button type="button" class="link" id="sClear" hidden>Remove all</button></p>
+      <div class="row">
+        <label class="field"><span>Set poster size by</span>
+          <select id="sSizeMode">
+            <option value="panels">Number of panels</option>
+            <option value="size">Finished size</option>
+            <option value="actual">Image's own print size (DPI)</option>
+          </select>
+        </label>
+        <label class="field narrow" id="sUnitField" hidden><span>Unit</span><select id="sUnit"><option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option></select></label>
+      </div>
+      <div class="items" id="sItems"></div>
+    </div>
+    <div class="card">
+      <h2><b>2</b>Paper and panel size</h2>
+      <div class="row">
+        <label class="field"><span>Paper size</span><select id="sSheet"></select></label>
+        <label class="field"><span>Paper direction</span>
+          <select id="sPaperDir"><option value="landscape">Landscape (wide)</option><option value="portrait">Portrait (tall)</option><option value="auto">Auto (fewest sheets)</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Panel size</span>
+          <select id="sPanel">
+            <option value="full">Full sheet</option>
+            <option value="half">Half sheet</option>
+            <option value="a3">A3 split</option>
+            <option value="a4" selected>A4 split</option>
+            <option value="a5">A5 split</option>
+            <option value="a6">A6 split</option>
+            <option value="custom">Custom panel…</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" id="sSheetCustom" hidden>
+        <label class="field"><span>Paper width</span><input type="number" id="sSheetW" value="13" step="any"></label>
+        <label class="field"><span>Paper height</span><input type="number" id="sSheetH" value="19" step="any"></label>
+        <label class="field narrow"><span>Unit</span><select id="sSheetUnit"><option value="in">in</option><option value="mm">mm</option><option value="cm">cm</option></select></label>
+      </div>
+      <div class="row" id="sPanelCustom" hidden>
+        <label class="field"><span>Panel width (mm)</span><input type="number" id="sPanelW" value="200" min="30" max="1500" step="any"></label>
+        <label class="field"><span>Panel height (mm)</span><input type="number" id="sPanelH" value="250" min="30" max="1500" step="any"></label>
+      </div>
+      <div class="row">
+        <label class="field" id="sPanelOrientField"><span>Piece direction</span>
+          <select id="sPanelOrient"><option value="auto">Auto (best fit)</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+        </label>
+        <label class="field"><span>Image fit</span>
+          <select id="sFit"><option value="fill">Fill (may crop)</option><option value="fit">Whole image</option></select>
+        </label>
+      </div>
+    </div>
+      </div>
+      <div class="col">
+    <div class="card">
+      <h2><b>3</b>Joining and cutting</h2>
+      <div class="row">
+        <label class="field"><span>How the pieces join</span>
+          <select id="sJoin"><option value="butt">Edge to edge</option><option value="overlap">Overlap and glue</option></select>
+        </label>
+        <label class="field" id="sOverlapField" hidden><span>Overlap (mm)</span><input type="number" id="sOverlap" value="10" min="1" max="50" step="1"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Bleed (mm)</span><input type="number" id="sBleed" value="0" min="0" max="10" step="0.5"></label>
+        <label class="field"><span>Gap (mm)</span><input type="number" id="sGap" value="8" min="0" max="30" step="0.5"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Sheet margin (mm)</span><input type="number" id="sMargin" value="6" min="0" max="50" step="0.5"></label>
+        <label class="field"><span>Mark distance (mm)</span><input type="number" id="sMarkGap" value="0.5" min="0" max="6" step="0.1"></label>
+      </div>
+      <small class="hint">With bleed 0, every piece prints at its exact size. Raise it only if you want spare picture around each piece to hide a crooked cut.</small>
+      <label class="check"><input type="checkbox" id="sMarks" checked> Cut marks</label>
+      <label class="check"><input type="checkbox" id="sLabels" checked> Label each piece (row and column, in the waste strip)</label>
+      <label class="check"><input type="checkbox" id="sGuide" checked> Add an assembly guide page at the end</label>
+      <label class="check"><input type="checkbox" id="sNewSheet"> Start every poster on a new sheet</label>
+    </div>
+    <div class="card">
+      <h2><b>4</b>Quality</h2>
+      <label class="field"><span>Image quality in the PDF</span>
+        <select id="sQuality">
+          <option value="original">Original (no quality loss)</option>
+          <option value="high">High – 300 DPI, JPEG 95%</option>
+          <option value="medium">Medium – 200 DPI, JPEG 85%</option>
+          <option value="low">Low (draft) – 100 DPI, JPEG 70%</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </label>
+      <div class="row" id="sQualityCustom" hidden>
+        <label class="field"><span>Max DPI</span><input type="number" id="sQDpi" value="300" min="50" max="1200" step="10"></label>
+        <label class="field"><span>JPEG quality (%)</span><input type="number" id="sQJpeg" value="90" min="30" max="100" step="1"></label>
+      </div>
+    </div>
+      </div>
+    </div>
+    <div class="actions">
+      <p class="status error" id="sError" role="alert"></p>
+      <button type="button" class="primary" id="sMake" disabled>Create Split PDF</button>
+      <button type="button" class="secondary" id="sCancel" hidden>Cancel</button>
+      <progress id="sBar" value="0" max="100" hidden></progress>
+      <p class="status" id="sStatus" role="status"></p>
+      <button type="button" class="link" id="sAgain" hidden>Download didn't start? Save the PDF.</button>
+    </div>
+  </section>
+
+  <section class="preview">
+    <div class="toolbar">
+      <div class="titles">
+        <p class="summary" id="sSummary"></p>
+        <p class="size" id="sSize"></p>
+      </div>
+      <div class="tools" id="sTools">
+        <div class="seg">
+          <button type="button" data-view="one" aria-pressed="true">One sheet</button>
+          <button type="button" data-view="all" aria-pressed="false">All sheets</button>
+        </div>
+        <div class="seg nav">
+          <button type="button" data-step="-1" aria-label="Previous sheet">‹</button>
+          <span class="where"></span>
+          <button type="button" data-step="1" aria-label="Next sheet">›</button>
+        </div>
+        <div class="seg zoom">
+          <button type="button" data-zoom="-1" aria-label="Zoom out">−</button>
+          <span class="pct"></span>
+          <button type="button" data-zoom="1" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="stage" id="sPages" tabindex="0" aria-label="Sheet preview"></div>
+    <p class="note" id="sNote"></p>
   </section>
 </main>
 
 <script src="lib/pdf-lib.min.js"></script>
-<script src="app.js"></script>
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/create.js"></script>
+<script src="js/split.js"></script>
 </body>
 </html>
